@@ -21,3 +21,7 @@ class RoPETransformerLoss(LossConfig):
 
 class Gemma4DenseLoss(LossConfig):
     target: str = Field(default="trainite.models.gemma4_dense.CausalLMCrossEntropyLoss", alias="_target_")
+
+
+class AbacusTransformerLoss(LossConfig):
+    target: str = Field(default="trainite.models.abacus_transformer.CausalLMCrossEntropyLoss", alias="_target_")

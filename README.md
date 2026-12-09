@@ -225,6 +225,7 @@ sky launch sky.yaml
 | `rope-transformer`  | Decoder-only Transformer | Standard causal LM with rotary positional embeddings (RoPE).               |
 | `gemma4-dense`       | Decoder-only Transformer | Google DeepMind Gemma 4 Dense model.                                       |
 | `gemma4-moe`        | Decoder-only Transformer | Google DeepMind Gemma 4 Mixture of Experts model.                          |
+| `abacus-transformer` | Decoder-only Transformer | Causal LM with Abacus positional embeddings and optional input injection.  |
 
 ### Preprocessors
 

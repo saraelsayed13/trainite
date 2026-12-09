@@ -81,6 +81,16 @@ MODEL_SPECS = {
         readme_template_path=Path("trainite/templates/components/models/gemma4_dense.md"),
         loss_config_cls_path="trainite.config.loss.Gemma4DenseLoss",
     ),
+    "abacus-transformer": ModelSpec(
+        name="abacus_transformer",
+        implementation_path=Path("trainite/models/abacus_transformer.py"),
+        config_cls_path="trainite.config.models.AbacusTransformerModelConfig",
+        implementation_symbol="AbacusTransformerModel",
+        builder_symbol="AbacusTransformerModel",
+        collate_fn_target="trainite.shared.utils.CausalLMCollateFn",
+        readme_template_path=Path("trainite/templates/components/models/abacus_transformer.md"),
+        loss_config_cls_path="trainite.config.loss.AbacusTransformerLoss",
+    ),
 }
 
 DATASET_SPECS = {

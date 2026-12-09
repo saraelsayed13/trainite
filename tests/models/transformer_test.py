@@ -1,6 +1,7 @@
 import pytest
 import torch
 from trainite.config.registry import MODEL_SPECS
+from trainite.models.abacus_transformer import AbacusTransformerModel
 from trainite.models.basic_transformer import (
     Attention as BasicAttention,
 )
@@ -131,7 +132,7 @@ def test_attention_context_and_dropout_behavior(attn_cls, uses_rope):
     assert not torch.allclose(out3, out4)
 
 
-@pytest.mark.parametrize("model_cls", [BasicTransformerModel, RoPETransformerModel])
+@pytest.mark.parametrize("model_cls", [BasicTransformerModel, RoPETransformerModel, AbacusTransformerModel])
 def test_transformer_model_forward(model_cls):
     vocab_size = 10
     hidden_size = 16
@@ -153,7 +154,11 @@ def test_transformer_model_forward(model_cls):
 
 @pytest.mark.parametrize(
     "spec_name,expected_cls",
-    [("basic-transformer", BasicTransformerModel), ("rope-transformer", RoPETransformerModel)],
+    [
+        ("basic-transformer", BasicTransformerModel),
+        ("rope-transformer", RoPETransformerModel),
+        ("abacus-transformer", AbacusTransformerModel),
+    ],
 )
 def test_build_transformer_models_from_specs(spec_name, expected_cls):
     spec = MODEL_SPECS[spec_name]
@@ -162,7 +167,7 @@ def test_build_transformer_models_from_specs(spec_name, expected_cls):
     assert isinstance(model, expected_cls)
 
 
-@pytest.mark.parametrize("model_cls", [BasicTransformerModel, RoPETransformerModel])
+@pytest.mark.parametrize("model_cls", [BasicTransformerModel, RoPETransformerModel, AbacusTransformerModel])
 def test_packed_forward_matches_unpacked(model_cls):
     torch.manual_seed(0)
     model = model_cls(vocab_size=20, hidden_size=16, num_layers=2, num_heads=2, feedforward_dim=32, dropout=0.0)

@@ -117,7 +117,11 @@ class Trainer:
             ignore_index=self.ignore_index,
         )
         self.model = build_model(
-            config.model, self.device, vocab_size=self.tokenizer.vocab_size, pad_token_id=self.tokenizer.pad_token_id
+            config.model,
+            self.device,
+            vocab_size=self.tokenizer.vocab_size,
+            pad_token_id=self.tokenizer.pad_token_id,
+            tokenizer=self.tokenizer,
         )
         self.optimizer = instantiate(config.optimizer, params=self.model.parameters())
         self.epochs: int = self.trainer_config.epochs

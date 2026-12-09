@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import Field, model_validator
 
 from trainite.config.base import ModelConfig
@@ -25,6 +27,24 @@ class RoPETransformerModelConfig(ModelConfig):
     feedforward_dim: int = Field(default=128, gt=0)
     dropout: float = Field(default=0.1, ge=0.0, lt=1.0)
     max_seq_len: int = Field(default=128, gt=0)
+
+
+class AbacusTransformerModelConfig(ModelConfig):
+    """Configuration for the AbacusTransformerModel (Abacus embeddings + input injection)."""
+
+    target: str = Field(default="trainite.models.abacus_transformer.AbacusTransformerModel", alias="_target_")
+    hidden_size: int = Field(default=128, gt=0)
+    num_layers: int = Field(default=4, gt=0)
+    num_heads: int = Field(default=4, gt=0)
+    feedforward_dim: int = Field(default=256, gt=0)
+    dropout: float = Field(default=0.0, ge=0.0, lt=1.0)
+    max_seq_len: int = Field(default=512, gt=0)
+    max_offset: int = Field(default=100, ge=0)
+    input_injection: bool = True
+    use_rope: bool = False
+    norm_scheme: Literal["post", "pre"] = "post"
+    use_glu: bool = True
+    digit_token_ids: list[int] | None = None
 
 
 class Gemma4MoEModelConfig(ModelConfig):
