@@ -239,6 +239,14 @@ def test_create_accelerator_cuda_restores_env(tmp_path):
         assert os.environ.get("ACCELERATE_TORCH_DEVICE") is None
 
 
+def test_create_accelerator_gradient_accumulation(tmp_path):
+    cfg = make_dummy_config(tmp_path, device="cpu")
+    cfg.trainer.gradient_accumulation_steps = 4
+    with mock.patch("trainite.shared.utils.Accelerator") as mock_accel_cls:
+        create_accelerator(cfg)
+        mock_accel_cls.assert_called_once_with(cpu=True, mixed_precision="no", gradient_accumulation_steps=4)
+
+
 def test_create_accelerator_distributed_guard(tmp_path):
     cfg = make_dummy_config(tmp_path, device="cuda:1")
     with mock.patch.dict(os.environ, {"WORLD_SIZE": "2"}):

@@ -141,6 +141,7 @@ def test_abacus_model_trains_with_decoder_trainer_and_grad_accum(tmp_path) -> No
             log_every_steps=2,
             early_stopping_patience=None,
             grad_clip_norm=1.0,
+            gradient_accumulation_steps=2,
         ),
         output=OutputConfig(root=str(tmp_path), run_name="abacus_grad_accum"),
         device="cpu",

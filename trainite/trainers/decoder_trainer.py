@@ -268,20 +268,21 @@ class Trainer:
         if attention_mask is not None:
             attention_mask = attention_mask.to(self.device)
 
-        self.optimizer.zero_grad(set_to_none=True)
-        forward_kwargs = dict(self.train_forward_kwargs)
-        if (position_ids := batch.get("position_ids")) is not None:
-            forward_kwargs["position_ids"] = position_ids.to(self.device)
-        outputs = self.model(inputs, attention_mask=attention_mask, **forward_kwargs)
-        logits = outputs if isinstance(outputs, torch.Tensor) else outputs[0]
-        loss = self.criterion(outputs, targets)
+        with self.accelerator.accumulate(self.model):
+            self.optimizer.zero_grad(set_to_none=True)
+            forward_kwargs = dict(self.train_forward_kwargs)
+            if (position_ids := batch.get("position_ids")) is not None:
+                forward_kwargs["position_ids"] = position_ids.to(self.device)
+            outputs = self.model(inputs, attention_mask=attention_mask, **forward_kwargs)
+            logits = outputs if isinstance(outputs, torch.Tensor) else outputs[0]
+            loss = self.criterion(outputs, targets)
 
-        self.accelerator.backward(loss)
+            self.accelerator.backward(loss)
 
-        if self.grad_clip_norm is not None:
-            self.accelerator.clip_grad_norm_(self.model.parameters(), self.grad_clip_norm)
+            if self.grad_clip_norm is not None and self.accelerator.sync_gradients:
+                self.accelerator.clip_grad_norm_(self.model.parameters(), self.grad_clip_norm)
 
-        self.optimizer.step()
+            self.optimizer.step()
         return {
             "loss": loss.detach(),
             "logits": logits.detach(),

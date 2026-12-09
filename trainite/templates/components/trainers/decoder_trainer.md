@@ -88,6 +88,9 @@ If set, gradients are clipped before the optimizer step.
 
 This can help when training becomes unstable.
 
+### `gradient_accumulation_steps`
+Number of microbatches to accumulate gradients over before each optimizer step (default: `1`). Increase this to simulate a larger effective batch size (`batch_size * gradient_accumulation_steps`) without increasing GPU memory.
+
 ### `early_stopping_patience`
 Number of epochs to wait for validation loss improvement before stopping training early. Set to `null` to disable early stopping.
 
@@ -144,7 +147,6 @@ If you are just getting started, the usual first changes are:
 Edit `trainer.py` if you want to:
 
 - change how loss is computed
-- add gradient accumulation
 - add new metrics
 - change checkpoint rules
 - change validation frequency

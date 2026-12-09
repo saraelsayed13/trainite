@@ -498,10 +498,13 @@ def create_accelerator(config: ProjectConfig) -> Accelerator:
         if requested not in (None, "auto", "cpu"):
             os.environ["ACCELERATE_TORCH_DEVICE"] = str(torch.device(requested))
 
-        return Accelerator(
-            cpu=cpu,
-            mixed_precision="no" if precision == "float32" else precision,
-        )
+        accel_kwargs: dict[str, Any] = {
+            "cpu": cpu,
+            "mixed_precision": "no" if precision == "float32" else precision,
+        }
+        if config.trainer.gradient_accumulation_steps > 1:
+            accel_kwargs["gradient_accumulation_steps"] = config.trainer.gradient_accumulation_steps
+        return Accelerator(**accel_kwargs)
     finally:
         if previous is None:
             os.environ.pop("ACCELERATE_TORCH_DEVICE", None)

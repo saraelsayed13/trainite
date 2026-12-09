@@ -86,6 +86,7 @@ class TrainerConfig(BaseModel):
     max_inference_new_tokens: int = Field(default=16, gt=0)
     inference_temperature: float | None = Field(default=None, gt=0)
     grad_clip_norm: float | None = Field(default=None, gt=0.0)
+    gradient_accumulation_steps: int = Field(default=1, ge=1)
     pack: bool = False
     pack_max_seq_len: int | None = Field(default=None, gt=0)
 
