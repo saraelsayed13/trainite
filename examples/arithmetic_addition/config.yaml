@@ -1,0 +1,79 @@
+project_name: arithmetic_addition
+preprocessor:
+  _target_: preprocessors.char_tokenizer.CharTokenizer
+  charset: '0123456789+'
+model:
+  _target_: models.abacus_transformer.AbacusTransformerModel
+  collate_fn_target: utils.CausalLMCollateFn
+  hidden_size: 128
+  num_layers: 4
+  num_heads: 4
+  feedforward_dim: 256
+  dropout: 0.0
+  max_seq_len: 512
+  max_offset: 100
+  input_injection: true
+  use_rope: false
+  norm_scheme: post
+  use_glu: true
+  digit_token_ids: null
+optimizer:
+  _target_: torch.optim.AdamW
+  lr: 0.001
+loss:
+  _target_: models.abacus_transformer.CausalLMCrossEntropyLoss
+  ignore_index: -100
+data:
+  dataset:
+    _target_: dataset_impl.arithmetic_addition.ArithmeticAdditionDataset
+    size: 10000
+    min_digits: 2
+    max_digits: 4
+    seed: 42
+    reverse_digits: true
+    pad_to_width: false
+    allow_duplicates: false
+  transform:
+    _target_: dataset_impl.arithmetic_addition.PromptCompletionTransform
+    ignore_index: -100
+  dataloader:
+    batch_size: 32
+    shuffle: true
+    num_workers: 2
+  val_ratio: 0.1
+  test:
+    dataset:
+      _target_: dataset_impl.arithmetic_addition.ArithmeticAdditionDataset
+      size: 1000
+      min_digits: 5
+      max_digits: 5
+      seed: 200
+      reverse_digits: true
+      pad_to_width: false
+      allow_duplicates: false
+    transform:
+      _target_: dataset_impl.arithmetic_addition.PromptCompletionTransform
+      ignore_index: -100
+    dataloader:
+      batch_size: 32
+      shuffle: false
+      num_workers: 2
+trainer:
+  epochs: 3
+  precision: float32
+  log_every_steps: 10
+  early_stopping_patience: 3
+  inference_every_epochs: null
+  inference_num_samples: 5
+  max_inference_new_tokens: 16
+  inference_temperature: null
+  grad_clip_norm: null
+  gradient_accumulation_steps: 1
+  pack: false
+  pack_max_seq_len: null
+output:
+  root: outputs
+  run_name: abacus_transformer__arithmetic_addition
+logger: tensorboard
+seed: 42
+device: null
