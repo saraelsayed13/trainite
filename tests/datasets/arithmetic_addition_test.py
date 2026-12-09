@@ -228,3 +228,23 @@ def test_library_config_can_omit_test():
     assert set(train.indices).isdisjoint(val.indices)
     assert (len(train), len(val)) == (9000, 1000)
     assert test_loader is None
+
+
+def test_uniform_lengths_balances_digit_buckets():
+    dataset = ArithmeticAdditionDataset(
+        size=1000,
+        min_digits=1,
+        max_digits=5,
+        seed=42,
+        allow_duplicates=True,
+        uniform_lengths=True,
+    )
+    counts = {d: 0 for d in range(1, 6)}
+    for item in dataset:
+        da, db = item["operand_lengths"]
+        counts[da] += 1
+        counts[db] += 1
+
+    # 2000 operands uniformly split across 5 buckets -> ~400 per length.
+    for d in range(1, 6):
+        assert 300 <= counts[d] <= 500

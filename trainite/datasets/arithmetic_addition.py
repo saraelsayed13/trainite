@@ -18,6 +18,7 @@ class ArithmeticAdditionDataset(Dataset):
         reverse_digits: bool = False,
         pad_to_width: bool = False,
         allow_duplicates: bool = False,
+        uniform_lengths: bool = False,
     ):
         if min_digits <= 0 or max_digits < min_digits:
             raise ValueError("Invalid operand digit range")
@@ -33,6 +34,7 @@ class ArithmeticAdditionDataset(Dataset):
         self.reverse_digits = reverse_digits
         self.pad_to_width = pad_to_width
         self.allow_duplicates = allow_duplicates
+        self.uniform_lengths = uniform_lengths
         self.samples = self._generate_samples(size, seed)
 
     def _generate_samples(self, count: int, seed: int) -> list[dict[str, object]]:
@@ -59,7 +61,11 @@ class ArithmeticAdditionDataset(Dataset):
                     f"Gave up after {max_attempts} attempts with {len(samples)}/{count} unique problems."
                 )
 
-            digits_a, digits_b = rng.choices(digit_choices, weights=digit_weights, k=2)
+            if self.uniform_lengths:
+                digits_a = rng.randint(self.min_digits, self.max_digits)
+                digits_b = rng.randint(self.min_digits, self.max_digits)
+            else:
+                digits_a, digits_b = rng.choices(digit_choices, weights=digit_weights, k=2)
 
             a = rng.randint(10 ** (digits_a - 1), 10**digits_a - 1)
             b = rng.randint(10 ** (digits_b - 1), 10**digits_b - 1)
